@@ -1,0 +1,100 @@
+name: Windows-installer bouwen
+
+# Bouwt de Electron-app "Service afdeling" en de NSIS-installer op Windows.
+# - Bij een tag v* (bijv. v1.2.0): installer als artifact én bij een GitHub Release.
+# - Handmatig via "Run workflow": installer alleen als artifact.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-installer-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v7
+
+      - name: Node.js instellen
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Versie bepalen
+        id: versie
+        run: |
+          $pkg = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $v = $env:GITHUB_REF_NAME -replace '^v', ''
+          } else {
+            $v = $pkg
+          }
+          # NSIS (VIProductVersion) eist precies drie cijfergroepen, bijv. 1.2.0
+          if ($v -notmatch '^\d+\.\d+\.\d+$') {
+            Write-Error "Versie '$v' moet de vorm 1.2.3 hebben (tag v1.2.3)."
+            exit 1
+          }
+          if ($v -ne $pkg) {
+            Write-Warning "Tag-versie $v wijkt af van package.json ($pkg). De installer krijgt $v."
+          }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Afhankelijkheden installeren
+        run: npm ci
+
+      - name: Electron-app verpakken (dist/win-unpacked)
+        run: npm run pack
+
+      - name: NSIS klaarzetten
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            choco install nsis -y --no-progress
+          }
+          $nsis = 'C:\Program Files (x86)\NSIS'
+          if (Test-Path $nsis) { $nsis >> $env:GITHUB_PATH }
+
+      - name: Installer bouwen
+        run: makensis -V2 "-DVERSION=${{ steps.versie.outputs.version }}" installer/installer.nsi
+
+      - name: Controleren of de installer er is
+        run: |
+          $exe = "dist/ServiceAfdeling-Setup-${{ steps.versie.outputs.version }}.exe"
+          if (-not (Test-Path $exe)) { Write-Error "Installer niet gevonden: $exe"; exit 1 }
+          Get-Item $exe | Format-List Name, Length
+
+      - name: Installer uploaden als artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ServiceAfdeling-Setup-${{ steps.versie.outputs.version }}
+          path: dist/ServiceAfdeling-Setup-${{ steps.versie.outputs.version }}.exe
+          if-no-files-found: error
+
+      - name: Installer aan GitHub Release hangen
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          EXE: dist/ServiceAfdeling-Setup-${{ steps.versie.outputs.version }}.exe
+        run: |
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG $env:EXE --clobber
+          } else {
+            gh release create $env:TAG $env:EXE --title "Service afdeling $env:TAG" --generate-notes
+          }
+          exit $LASTEXITCODE
