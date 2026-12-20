@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f3d5e">
+<title>Service afdeling</title>
+<style>
+/* VOICE: nuchter werkplaats-gereedschap, snel op de telefoon
+   IDEA: een gereedschapsbord – elke app een vaste plek aan de wand
+   PICTURE: grote tegels met eigen icoon en live info (wie heeft storingsdienst)
+   COLOUR and TYPE: diep marineblauw, wit, één signaalgeel; Inter Tight + Inter
+   LAYOUT: kop met dienst-kaart, 2-koloms tegelraster, beheer als tweede scherm */
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap');
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0b1620);--card:light-dark(#fff,#13222f);--ink:light-dark(#14202b,#e8eef3);--muted:light-dark(#5f6d7a,#93a3b1);--line:light-dark(#dde3e9,#22364a);--pri:#0f3d5e;--acc:#f2b705;--ok:#2e8b57}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--pri);color:#fff;padding:22px max(5vw,16px) 64px}
+.top{max-width:900px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:700 clamp(28px,6vw,40px)/1.05 "Inter Tight",sans-serif;margin:0;text-wrap:balance}
+.sub{opacity:.75;font-size:15px;margin-top:4px}
+.logo{width:48px;height:48px;flex:none}
+main{max-width:900px;margin:-44px auto 0;padding:0 max(4vw,12px) 32px}
+.card{background:var(--card);border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08);padding:16px}
+.dienst{display:flex;align-items:center;gap:14px;border-left:6px solid var(--acc)}
+.dienst .lbl{font-size:13px;color:var(--muted)}
+.dienst .naam{font:700 22px/1.2 "Inter Tight",sans-serif}
+.dienst .t{font-size:14px;color:var(--muted)}
+.bel{margin-left:auto;background:var(--ok);color:#fff;text-decoration:none;border-radius:12px;padding:12px 14px;font-weight:600;white-space:nowrap;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;gap:10px;background:var(--card);border-radius:16px;padding:16px;text-decoration:none;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.06);border:2px solid transparent;transition:transform .15s,border-color .15s;min-height:150px;cursor:pointer}
+.tile:hover,.tile:focus-visible{border-color:var(--acc);outline:none;transform:translateY(-2px)}
+.ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center}
+.ic svg{width:30px;height:30px}
+.tile h3{margin:0;font:700 18px/1.2 "Inter Tight",sans-serif}
+.tile p{margin:0;font-size:14px;color:var(--muted)}
+.tile .info{margin-top:auto;font-size:13px;font-weight:600;color:var(--ok)}
+.tile.beheer{background:var(--pri);color:#fff}.tile.beheer p{color:#cfe0ec}.tile.beheer .info{color:var(--acc)}
+.note{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
+.back{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+h2{font:700 19px/1.2 "Inter Tight",sans-serif;margin:0 0 10px}
+.sec{margin-top:14px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .ic{width:40px;height:40px;border-radius:11px}.row .ic svg{width:22px;height:22px}
+.row .tx{flex:1}.row b{display:block}.row span{font-size:13px;color:var(--muted)}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;background:var(--pri);color:#fff;cursor:pointer;min-height:44px;white-space:nowrap}
+.btn.sec2{background:light-dark(#e6ebf0,#22364a);color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:9px 4px;border-bottom:1px solid var(--line)}
+td.c{text-align:center}
+.dot{display:inline-block;width:18px;height:18px;border-radius:5px;background:var(--ok);color:#fff;font-size:12px;line-height:18px;text-align:center}
+.dot.off{background:var(--line)}
+.scroll{overflow-x:auto}
+.hidden{display:none}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div><h1 id="kop">Service afdeling</h1><div class="sub" id="groet"></div></div>
+  <button class="back hidden" id="terug">‹ Terug</button>
+  <svg class="logo" id="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#f2b705"/><path d="M27 8 15 27h8l-3 13 13-20h-8z" fill="#0f3d5e"/></svg>
+</div></header>
+
+<main>
+<section id="start">
+  <div class="card dienst">
+    <div><div class="lbl">Storingsdienst nu · week 48</div><div class="naam">Raimond Bettink</div><div class="t">tot vr 27 nov 16:00 · daarna Rogier van Leeuwen</div></div>
+    <a class="bel" href="tel:0612345678">Bellen</a>
+  </div>
+  <div class="grid" id="tegels"></div>
+  <p class="note">Voorbeeld met verzonnen namen en cijfers. De tegels openen straks de echte apps op de Synology.</p>
+</section>
+
+<section id="beheer" class="hidden">
+  <div class="card">
+    <h2>Beheer per app</h2>
+    <div id="beheerlijst"></div>
+  </div>
+  <div class="card sec">
+    <h2>Medewerkers</h2>
+    <p class="t" style="margin:0 0 8px;color:var(--muted);font-size:14px">Eén lijst voor alle apps: voeg iemand één keer toe en kies welke apps hij mag gebruiken.</p>
+    <div class="scroll"><table><thead><tr><th>Naam</th><th class="c">Uren</th><th class="c">Onderh.</th><th class="c">Storing</th><th class="c">Beheer</th></tr></thead><tbody id="mw"></tbody></table></div>
+    <button class="btn" style="margin-top:12px;width:100%">+ Medewerker toevoegen</button>
+  </div>
+  <div class="card sec">
+    <h2>Algemeen</h2>
+    <div class="row"><div class="tx"><b>Wachtwoord beheer</b><span>Eén beheerwachtwoord voor alle apps</span></div><button class="btn sec2">Wijzigen</button></div>
+    <div class="row"><div class="tx"><b>Toegangscode collega's</b><span>Nodig om de startpagina te openen</span></div><button class="btn sec2">Wijzigen</button></div>
+    <div class="row"><div class="tx"><b>Back-up</b><span>Alle gegevens van alle apps · laatste: vandaag 03:00</span></div><button class="btn sec2">Nu maken</button></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const IC={
+ uren:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ onderhoud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="m9 13 2 2 4-4"/></svg>',
+ zoek:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>',
+ storing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m13 12-2.5 4h3L11 19"/></svg>',
+ beheer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
+};
+const APPS=[
+ {k:'uren',t:'Urenbon',p:'Uren, werk en onkosten per week invullen en mailen',info:'Week 48 nog niet ingeleverd',kl:'#e3f0ff',kc:'#1d5fa8',url:'/urenbon/',b:'Gebruikers, e-mailadressen en herinneringen'},
+ {k:'onderhoud',t:'Onderhoud',p:'NV, ALS en inspecties per project',info:'5 projecten',kl:'#e6f5ec',kc:'#2e8b57',url:'/onderhoud/',b:'Projecten, armaturen en testerbestanden'},
+ {k:'zoek',t:'Oosterberg zoeken',p:'Artikelnummers en prijzen opzoeken',info:'Artikellijst van november',kl:'#fff3d6',kc:'#a26b00',url:'/oosterberg/',b:'Artikellijst bijwerken (nieuwe prijslijst inlezen)'},
+ {k:'storing',t:'Storingsdienst',p:'Wie heeft wanneer dienst, met weeknummers',info:'Jouw volgende: wk 2',kl:'#fde8e6',kc:'#c0392b',url:'/storingsdienst/',b:'Rooster invullen, wissels en monteurs'},
+];
+const MW=[['Dimitri ter Horst',1,1,1,1],['Raimond Bettink',1,1,1,0],['Rogier van Leeuwen',1,1,1,0],['Maurice',1,0,1,0],['Jeroen de Vries',0,1,1,0],['Sander Bakker',1,0,1,0]];
+const tegel=a=>`<a class="tile" href="${a.url}" data-k="${a.k}"><div class="ic" style="background:${a.kl};color:${a.kc}">${IC[a.k]}</div><h3>${a.t}</h3><p>${a.p}</p><div class="info">${a.info}</div></a>`;
+document.getElementById('tegels').innerHTML=APPS.map(tegel).join('')+
+ `<a class="tile beheer" href="#beheer" data-k="beheer"><div class="ic" style="background:rgba(255,255,255,.14);color:#fff">${IC.beheer}</div><h3>Beheer</h3><p>Instellingen en medewerkers van alle apps</p><div class="info">Alleen voor beheerders</div></a>`;
+document.getElementById('beheerlijst').innerHTML=APPS.map(a=>`<div class="row"><div class="ic" style="background:${a.kl};color:${a.kc}">${IC[a.k]}</div><div class="tx"><b>${a.t}</b><span>${a.b}</span></div><button class="btn sec2" data-open="${a.url}">Openen</button></div>`).join('');
+const d=v=>`<td class="c"><span class="dot${v?'':' off'}">${v?'✓':''}</span></td>`;
+document.getElementById('mw').innerHTML=MW.map(m=>`<tr><td>${m[0]}</td>${d(m[1])}${d(m[2])}${d(m[3])}${d(m[4])}</tr>`).join('');
+document.querySelectorAll('#mw .dot').forEach(x=>{x.style.cursor='pointer';x.onclick=()=>{x.classList.toggle('off');x.textContent=x.classList.contains('off')?'':'✓'}});
+const h=new Date().getHours();
+document.getElementById('groet').textContent=(h<12?'Goedemorgen':h<18?'Goedemiddag':'Goedenavond')+', Dimitri';
+const toon=()=>{const b=location.hash==='#beheer';
+ document.getElementById('start').classList.toggle('hidden',b);document.getElementById('beheer').classList.toggle('hidden',!b);
+ document.getElementById('terug').classList.toggle('hidden',!b);document.getElementById('logo').classList.toggle('hidden',b);
+ document.getElementById('kop').textContent=b?'Beheer':'Service afdeling';
+ document.getElementById('groet').style.display=b?'none':'';scrollTo(0,0)};
+document.getElementById('terug').onclick=()=>{location.hash='';toon()};
+document.querySelectorAll('.tile:not(.beheer),[data-open]').forEach(t=>t.addEventListener('click',e=>{e.preventDefault();
+ const n=document.createElement('div');n.textContent='In het voorbeeld opent hier de app. Op de Synology gaat dit naar '+(t.getAttribute('href')||t.dataset.open);
+ n.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14202b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:90vw;z-index:9';
+ document.body.appendChild(n);setTimeout(()=>n.remove(),2600)}));
+addEventListener('hashchange',toon);toon();
+}
+</script>
+</body>
+</html>
