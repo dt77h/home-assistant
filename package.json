@@ -1,0 +1,26 @@
+{
+  "name": "service-afdeling",
+  "productName": "Service afdeling",
+  "version": "1.0.0",
+  "description": "Desktop-app (Electron) voor de Service afdeling-startpagina",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --win --x64 --dir",
+    "installer": "makensis -V2 -DVERSION=1.0.0 installer/installer.nsi",
+    "dist": "npm run pack && npm run installer"
+  },
+  "build": {
+    "appId": "nl.rijndorp.serviceafdeling",
+    "productName": "Service afdeling",
+    "executableName": "Service afdeling",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "settings.html", "app/**/*", "package.json"],
+    "win": { "icon": "build/icon.png", "signAndEditExecutable": false }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

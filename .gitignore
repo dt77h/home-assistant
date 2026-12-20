@@ -1,0 +1,13 @@
+# Afhankelijkheden
+node_modules/
+
+# Build-uitvoer (electron-builder en NSIS-installer)
+dist/
+out/
+*.exe
+*.blockmap
+
+# Overig
+npm-debug.log*
+.DS_Store
+Thumbs.db

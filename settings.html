@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Instellingen</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;padding:24px;font:15px/1.5 system-ui,"Segoe UI",sans-serif;background:light-dark(#eef1f4,#0b1620);color:light-dark(#14202b,#e8eef3)}
+h1{font-size:20px;margin:0 0 16px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;border:1px solid light-dark(#c9d2db,#22364a);border-radius:8px;background:light-dark(#fff,#13222f);color:inherit}
+.hint{color:light-dark(#5f6d7a,#93a3b1);font-size:13px;margin:6px 0 0}
+.fout{color:#c0392b;font-size:14px;min-height:20px;margin:10px 0 0}
+.knoppen{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+button{font:inherit;padding:9px 16px;border-radius:8px;border:0;cursor:pointer}
+.pri{background:#0f3d5e;color:#fff}.sec{background:light-dark(#dde3e9,#22364a);color:inherit}
+</style>
+</head>
+<body>
+<h1>Instellingen</h1>
+<label for="url">Adres van de startpagina</label>
+<input id="url" type="url" spellcheck="false" autocomplete="off">
+<p class="hint" id="std"></p>
+<p class="fout" id="fout"></p>
+<div class="knoppen">
+  <button class="sec" id="herstel">Standaard</button>
+  <button class="sec" id="annuleer">Annuleren</button>
+  <button class="pri" id="bewaar">Opslaan</button>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+let standaard = '';
+window.instellingen.lees().then((i) => {
+  $('url').value = i.url;
+  standaard = i.standaard;
+  $('std').textContent = 'Standaard: ' + standaard;
+});
+$('herstel').addEventListener('click', () => { $('url').value = standaard; });
+$('annuleer').addEventListener('click', () => window.instellingen.sluit());
+$('bewaar').addEventListener('click', async () => {
+  const r = await window.instellingen.bewaar({ url: $('url').value });
+  if (r.ok) window.instellingen.sluit(); else $('fout').textContent = r.fout;
+});
+$('url').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('bewaar').click(); });
+</script>
+</body>
+</html>
